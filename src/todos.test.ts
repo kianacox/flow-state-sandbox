@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { addTodo, type DueDate, parseDueDate, setDueDate, toggleTodo } from "./todos";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { addTodo, type DueDate, overdueTodos, parseDueDate, setDueDate, toggleTodo } from "./todos";
 
 function checkedDueDate(text: string): DueDate {
   const parsed = parseDueDate(text);
@@ -75,5 +75,45 @@ describe("due dates on todos", () => {
     const ticked = toggleTodo(todos, 1);
     expect(ticked[0]).toStrictEqual({ id: 1, title: "a", done: true, dueDate: "2027-01-02" });
     expect(toggleTodo(ticked, 1)).toStrictEqual(todos);
+  });
+});
+
+describe("overdueTodos", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("lists a todo from local midnight after its due date", () => {
+    const todos = addTodo([], "a", checkedDueDate("2027-01-02"));
+    expect(overdueTodos(todos, new Date(2027, 0, 2, 23, 59))).toEqual([]);
+    expect(overdueTodos(todos, new Date(2027, 0, 3, 0, 0))).toStrictEqual(todos);
+  });
+
+  it("uses the local day when the UTC day is already later", () => {
+    vi.stubEnv("TZ", "America/New_York");
+    const eveningInNewYork = new Date("2027-01-03T01:00:00Z");
+    expect(eveningInNewYork.getHours()).toBe(20);
+    const todos = addTodo([], "a", checkedDueDate("2027-01-02"));
+    expect(overdueTodos(todos, eveningInNewYork)).toEqual([]);
+  });
+
+  it("leaves out a done todo until it is unticked", () => {
+    const now = new Date(2027, 0, 3);
+    const todos = addTodo([], "a", checkedDueDate("2027-01-02"));
+    const ticked = toggleTodo(todos, 1);
+    expect(overdueTodos(ticked, now)).toEqual([]);
+    expect(overdueTodos(toggleTodo(ticked, 1), now)).toStrictEqual(todos);
+  });
+
+  it("never lists a todo without a due date", () => {
+    expect(overdueTodos(addTodo([], "a"), new Date(2027, 0, 3))).toEqual([]);
+  });
+
+  it("keeps the original order, not the due date order", () => {
+    const first = addTodo([], "a", checkedDueDate("2027-01-02"));
+    const second = addTodo(first, "b", checkedDueDate("2026-12-31"));
+    const todos = addTodo(second, "c", checkedDueDate("2027-01-01"));
+    const titles = overdueTodos(todos, new Date(2027, 0, 3)).map((todo) => todo.title);
+    expect(titles).toEqual(["a", "b", "c"]);
   });
 });
