@@ -25,8 +25,11 @@ export function setDueDate(todos: Todo[], id: number, dueDate: DueDate | undefin
   return todos.map((todo) => (todo.id === id ? withDueDate(todo, dueDate) : todo));
 }
 
-function withDueDate({ id, title, done }: Todo, dueDate: DueDate | undefined): Todo {
-  return { id, title, done, ...(dueDate && { dueDate }) };
+function withDueDate(todo: Todo, dueDate: DueDate | undefined): Todo {
+  if (dueDate) return { ...todo, dueDate };
+  const undated = { ...todo };
+  delete undated.dueDate;
+  return undated;
 }
 
 function isCalendarDay(text: string): boolean {
