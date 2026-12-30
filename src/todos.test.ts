@@ -68,4 +68,11 @@ describe("due dates on todos", () => {
     const todos = addTodo([], "a", checkedDueDate("2027-01-02"));
     expect(setDueDate(todos, 1, undefined)).toStrictEqual([{ id: 1, title: "a", done: false }]);
   });
+
+  it("keeps the due date when a todo is ticked and unticked", () => {
+    const todos = addTodo([], "a", checkedDueDate("2027-01-02"));
+    const ticked = toggleTodo(todos, 1);
+    expect(ticked[0]).toStrictEqual({ id: 1, title: "a", done: true, dueDate: "2027-01-02" });
+    expect(toggleTodo(ticked, 1)).toStrictEqual(todos);
+  });
 });
