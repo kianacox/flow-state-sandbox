@@ -14,11 +14,19 @@ export function parseDueDate(text: string): ParsedDueDate {
 
 export function addTodo(todos: Todo[], title: string, dueDate?: DueDate): Todo[] {
   const id = todos.reduce((max, todo) => Math.max(max, todo.id), 0) + 1;
-  return [...todos, { id, title, done: false, ...(dueDate && { dueDate }) }];
+  return [...todos, withDueDate({ id, title, done: false }, dueDate)];
 }
 
 export function toggleTodo(todos: Todo[], id: number): Todo[] {
   return todos.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo));
+}
+
+export function setDueDate(todos: Todo[], id: number, dueDate: DueDate | undefined): Todo[] {
+  return todos.map((todo) => (todo.id === id ? withDueDate(todo, dueDate) : todo));
+}
+
+function withDueDate({ id, title, done }: Todo, dueDate: DueDate | undefined): Todo {
+  return { id, title, done, ...(dueDate && { dueDate }) };
 }
 
 function isCalendarDay(text: string): boolean {

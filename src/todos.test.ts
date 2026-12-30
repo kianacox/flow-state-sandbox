@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTodo, type DueDate, parseDueDate, toggleTodo } from "./todos";
+import { addTodo, type DueDate, parseDueDate, setDueDate, toggleTodo } from "./todos";
 
 function checkedDueDate(text: string): DueDate {
   const parsed = parseDueDate(text);
@@ -43,5 +43,29 @@ describe("due dates on todos", () => {
 
   it("adds a todo without a due date", () => {
     expect(addTodo([], "a")).toStrictEqual([{ id: 1, title: "a", done: false }]);
+  });
+
+  it("adds a due date to the todo with the given id only", () => {
+    const todos = addTodo(addTodo([], "a"), "b");
+    expect(setDueDate(todos, 2, checkedDueDate("2027-01-02"))).toStrictEqual([
+      { id: 1, title: "a", done: false },
+      { id: 2, title: "b", done: false, dueDate: "2027-01-02" },
+    ]);
+  });
+
+  it("changes a due date without changing the original list", () => {
+    const todos = addTodo([], "a", checkedDueDate("2027-01-02"));
+    expect(setDueDate(todos, 1, checkedDueDate("2027-01-09"))[0].dueDate).toBe("2027-01-09");
+    expect(todos[0].dueDate).toBe("2027-01-02");
+  });
+
+  it("changes nothing when the id is unknown", () => {
+    const todos = addTodo([], "a", checkedDueDate("2027-01-02"));
+    expect(setDueDate(todos, 99, checkedDueDate("2027-01-09"))).toStrictEqual(todos);
+  });
+
+  it("removes a due date", () => {
+    const todos = addTodo([], "a", checkedDueDate("2027-01-02"));
+    expect(setDueDate(todos, 1, undefined)).toStrictEqual([{ id: 1, title: "a", done: false }]);
   });
 });
