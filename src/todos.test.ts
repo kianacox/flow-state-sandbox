@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { addTodo, parseDueDate, toggleTodo } from "./todos";
+import { addTodo, type DueDate, parseDueDate, toggleTodo } from "./todos";
+
+function checkedDueDate(text: string): DueDate {
+  const parsed = parseDueDate(text);
+  if (!parsed.ok) throw new Error(`Test due date is invalid: ${text}`);
+  return parsed.dueDate;
+}
 
 describe("todos", () => {
   it("adds a todo with the next id", () => {
@@ -25,5 +31,17 @@ describe("parseDueDate", () => {
 
   it.each(["2/1/2027", "tomorrow", ""])("rejects %j, which is not YYYY-MM-DD", (text) => {
     expect(parseDueDate(text)).toEqual({ ok: false, error: "invalid-due-date" });
+  });
+});
+
+describe("due dates on todos", () => {
+  it("adds a todo with a due date, even one that has passed", () => {
+    expect(addTodo([], "a", checkedDueDate("2001-01-02"))).toStrictEqual([
+      { id: 1, title: "a", done: false, dueDate: "2001-01-02" },
+    ]);
+  });
+
+  it("adds a todo without a due date", () => {
+    expect(addTodo([], "a")).toStrictEqual([{ id: 1, title: "a", done: false }]);
   });
 });

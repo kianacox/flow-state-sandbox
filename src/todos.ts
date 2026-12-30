@@ -5,16 +5,16 @@ export type DueDate = string & { readonly [checked]: "DueDate" };
 export type ParsedDueDate =
   { ok: true; dueDate: DueDate } | { ok: false; error: "invalid-due-date" };
 
-export type Todo = { id: number; title: string; done: boolean };
+export type Todo = { id: number; title: string; done: boolean; dueDate?: DueDate };
 
 export function parseDueDate(text: string): ParsedDueDate {
   if (!isCalendarDay(text)) return { ok: false, error: "invalid-due-date" };
   return { ok: true, dueDate: text as DueDate };
 }
 
-export function addTodo(todos: Todo[], title: string): Todo[] {
+export function addTodo(todos: Todo[], title: string, dueDate?: DueDate): Todo[] {
   const id = todos.reduce((max, todo) => Math.max(max, todo.id), 0) + 1;
-  return [...todos, { id, title, done: false }];
+  return [...todos, { id, title, done: false, ...(dueDate && { dueDate }) }];
 }
 
 export function toggleTodo(todos: Todo[], id: number): Todo[] {
